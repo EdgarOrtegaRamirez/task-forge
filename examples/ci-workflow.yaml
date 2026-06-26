@@ -1,0 +1,37 @@
+name: ci-workflow
+concurrency: 2
+retry:
+  max_attempts: 2
+  backoff_multiplier: 2
+  initial_delay_ms: 500
+
+tasks:
+  - id: checkout
+    description: "Verify repository is available"
+    command: "echo 'Repository checked out successfully'"
+
+  - id: install
+    description: "Install dependencies"
+    command: "echo 'Installing dependencies...'"
+    depends_on: [checkout]
+
+  - id: lint
+    description: "Run linting"
+    command: "echo 'Checking code style...'"
+    depends_on: [install]
+
+  - id: test-unit
+    description: "Run unit tests"
+    command: "echo 'Running unit tests...'"
+    depends_on: [install]
+
+  - id: build
+    description: "Build the project"
+    command: "echo 'Building project...'"
+    depends_on: [lint, test-unit]
+
+  - id: report
+    description: "Generate build report"
+    command: "echo 'Build report generated.'"
+    depends_on: [build]
+    checkpoint: true

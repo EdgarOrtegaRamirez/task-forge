@@ -1,0 +1,38 @@
+name: parallel-build
+concurrency: 4
+retry:
+  max_attempts: 3
+  backoff_multiplier: 2
+  initial_delay_ms: 1000
+
+tasks:
+  - id: setup
+    command: "echo 'Setting up environment...'"
+
+  - id: build-frontend
+    description: "Build the frontend"
+    command: "echo 'Building frontend...'"
+    depends_on: [setup]
+
+  - id: build-backend
+    description: "Build the backend"
+    command: "echo 'Building backend...'"
+    depends_on: [setup]
+
+  - id: build-worker
+    description: "Build the worker"
+    command: "echo 'Building worker...'"
+    depends_on: [setup]
+
+  - id: integration-tests
+    description: "Run integration tests"
+    command: "echo 'Running integration tests...'"
+    depends_on: [build-frontend, build-backend, build-worker]
+
+  - id: deploy
+    description: "Deploy to staging"
+    command: "echo 'Deploying to staging...'"
+    depends_on: [integration-tests]
+    checkpoint: true
+    env:
+      DEPLOY_ENV: staging
