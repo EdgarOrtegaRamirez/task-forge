@@ -36,14 +36,16 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
+    "@eslint/js": "^10.0.1",
     "js-yaml": "^5.2.0",
+    "typescript-eslint": "^8.62.0",
     "uuid": "^14.0.1"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.0.1",
     "@types/uuid": "^10.0.0",
-    "eslint": "^8.56.0",
+    "eslint": "^10.6.0",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"
