@@ -108,6 +108,10 @@ function validateTask(task: Record<string, unknown>, seen: Set<string>): Workflo
 }
 
 export function parseWorkflow(yamlString: string): WorkflowDef {
+  if (!yamlString || !yamlString.trim()) {
+    throw new Error('Workflow must be a YAML object');
+  }
+
   let parsed: unknown;
   try {
     parsed = yaml.load(yamlString);
