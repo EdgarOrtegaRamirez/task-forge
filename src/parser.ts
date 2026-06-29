@@ -3,6 +3,7 @@
  */
 
 import * as yaml from 'js-yaml';
+import * as fs from 'fs';
 import type { WorkflowDef, RetryConfig, TaskDef, WorkflowError } from './models';
 
 const DEFAULT_RETRY: RetryConfig = {
@@ -117,7 +118,7 @@ export function parseWorkflow(yamlString: string): WorkflowDef {
     parsed = yaml.load(yamlString);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to parse YAML';
-    throw new Error(`Parse error: ${message}`);
+    throw new Error(`Parse error: ${message}`, { cause: err });
   }
 
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -274,9 +275,6 @@ function detectCircularDependencies(tasks: TaskDef[]): boolean {
 }
 
 export function validateWorkflowFile(filePath: string): { valid: boolean; errors: string[] } {
-  const fs = require('fs');
-  const errors: string[] = [];
-
   if (!fs.existsSync(filePath)) {
     return { valid: false, errors: [`File not found: ${filePath}`] };
   }

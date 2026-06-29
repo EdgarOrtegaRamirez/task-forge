@@ -6,11 +6,10 @@
 import type {
   WorkflowDef,
   TaskResult,
-  TaskStatus,
   WorkflowResult,
-  WorkflowError,
 } from './models';
 import { executeTask } from './executor';
+import * as readline from 'readline';
 
 interface EngineOptions {
   concurrency?: number;
@@ -36,8 +35,8 @@ export class WorkflowEngine {
     const concurrency = options.concurrency ?? workflow.concurrency;
     this.options = {
       concurrency,
-      stdout: options.stdout ?? ((_: string) => {}),
-      stderr: options.stderr ?? ((_: string) => {}),
+      stdout: options.stdout ?? (() => {}),
+      stderr: options.stderr ?? (() => {}),
     };
   }
 
@@ -68,7 +67,7 @@ export class WorkflowEngine {
 
     this.log(`Starting workflow "${this.workflow.name}" with ${this.workflow.tasks.length} tasks...`);
 
-    while (this.runningTasks.size > 0 || this.hasPendingTasks(taskMap)) {
+    while (this.runningTasks.size > 0 || this.hasPendingTasks()) {
       if (this.cancelled) {
         this.log('Workflow cancelled.');
         break;
@@ -183,7 +182,7 @@ export class WorkflowEngine {
         backoffMultiplier: task.retry?.backoffMultiplier ?? this.workflow.retry.backoffMultiplier,
         initialDelayMs: task.retry?.initialDelayMs ?? this.workflow.retry.initialDelayMs,
         env: task.env,
-        stdout: (chunk: string) => {
+        stdout: () => {
           // Suppress stdout during execution, only show on failure
         },
         stderr: (chunk: string) => {
@@ -212,7 +211,7 @@ export class WorkflowEngine {
     }
   }
 
-  private hasPendingTasks(taskMap: Map<string, typeof this.workflow.tasks[number]>): boolean {
+  private hasPendingTasks(): boolean {
     for (const task of this.workflow.tasks) {
       const result = this.results.get(task.id);
       if (!result || result.status === 'pending') {
@@ -267,7 +266,7 @@ export class WorkflowEngine {
 
   private async waitForCheckpoint(): Promise<void> {
     return new Promise((resolve) => {
-      const rl = require('readline').createInterface({
+      const rl = readline.createInterface({
         input: process.stdin,
         output: process.stdout,
       });

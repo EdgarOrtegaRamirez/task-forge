@@ -2,7 +2,7 @@
  * Task executor - runs individual tasks with retry, timeout, and output capture
  */
 
-import { spawn, type ChildProcess } from 'child_process';
+import { spawn } from 'child_process';
 import type { TaskDef, TaskResult } from './models';
 
 interface ExecutorOptions {
@@ -46,7 +46,6 @@ async function executeSingleAttempt(
     });
 
     let stdout = '';
-    let stderr = '';
     let timedOut = false;
 
     const timeoutId = setTimeout(() => {
@@ -62,7 +61,6 @@ async function executeSingleAttempt(
 
     child.stderr?.on('data', (chunk: Buffer) => {
       const text = chunk.toString();
-      stderr += text;
       if (options.stderr) options.stderr(text);
     });
 
